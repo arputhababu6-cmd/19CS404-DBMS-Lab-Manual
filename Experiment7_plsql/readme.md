@@ -153,4 +153,5 @@ END;
 a = 10, b = 9, c = 15
 Largest of three numbers is 15
 ```
-![Uploading image.png…]()
+<img width="332" height="115" alt="image" src="https://github.com/user-attachments/assets/32296d17-0e3d-49da-9a5c-5d86a5349a40" />
+
