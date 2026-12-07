@@ -1,4 +1,4 @@
-# Experiment 6: Joins
+[# Experiment 6: Joins
 
 ## AIM
 To study and implement different types of joins.
@@ -174,4 +174,4 @@ ON table1.column = table2.column;
 
 
 ## RESULT
-Thus, the SQL queries to implement different types of joins have been executed successfully.
+Thus, the SQL queries to implement different types of joins have been executed successfully.](https://github.com/arputhababu6-cmd/19CS404-DBMS-Lab-Manual/blob/main/Experiment5_Subqueries_Views/README.md)
