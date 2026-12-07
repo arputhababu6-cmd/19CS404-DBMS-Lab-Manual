@@ -1,291 +1,222 @@
-# Experiment 8: PL/SQL Cursor Programs
+# Experiment 9: PL/SQL – Procedures and Functions
+
 
 ## AIM
-To write and execute PL/SQL programs using cursors and exception handling to manage runtime errors effectively and display appropriate messages.
+To understand and implement procedures and functions in PL/SQL for performing various operations such as calculations, decision-making, and looping.
+
+---
 
 ## THEORY
 
-In PL/SQL, cursors are used to handle query result sets row-by-row. 
+PL/SQL (Procedural Language/SQL) extends SQL by adding procedural constructs like variables, conditions, loops, procedures, and functions. Procedures and functions are subprograms that help modularize the code and improve reusability.
 
-There are two types of cursors:
-
-- Implicit Cursors: Automatically created by PL/SQL for single-row queries.
-- Explicit Cursors: Declared and controlled by the programmer for multi-row queries.
-
-Types of Explicit Cursors:
-
-1. Simple Cursor: Basic cursor to iterate over multiple rows.
-
-2. Parameterized Cursor: Accepts parameters to filter the result dynamically.
-
-3. Cursor FOR Loop: Simplifies cursor operations (open, fetch, close).
-
-4. %ROWTYPE Cursor: Fetches entire row into a record using %ROWTYPE.
-
-5. Cursor with FOR UPDATE: Used for row-level locking and updating the rows while looping.
+### **Procedure**
+A PL/SQL **procedure** is a subprogram that performs a specific action. It does not return a value directly but can return values using `OUT` parameters.
 
 **Syntax:**
 ```sql
-DECLARE 
-   <declarations section> 
-BEGIN 
-   <executable command(s)>
-EXCEPTION 
-   <exception handling> 
+CREATE OR REPLACE PROCEDURE procedure_name (parameters)
+IS
+BEGIN
+   -- statements
 END;
 ```
 
-### Basic Components of PL/SQL Block:
-
-- DECLARE: Section to declare variables and constants.
-- BEGIN: The execution section that contains PL/SQL statements.
-- EXCEPTION: Handles errors or exceptions that occur in the program.
-- END: Marks the end of the PL/SQL block.
-
-**Exception Handling**
-
-PL/SQL provides a robust mechanism to handle runtime errors using exception handling blocks. When an error occurs during execution, control is passed to the EXCEPTION section, where specific or general errors can be handled gracefully.
-
-### Components of Exception Handling:
-- Predefined Exceptions: Automatically raised by PL/SQL for common errors (e.g., NO_DATA_FOUND, TOO_MANY_ROWS, ZERO_DIVIDE).
-- User-defined Exceptions: Declared explicitly in the declaration section using the EXCEPTION keyword.
-- WHEN OTHERS: A generic handler for all exceptions not handled explicitly.
+To call the procedure
 
 ```sql
-BEGIN
-   -- Statements
-EXCEPTION
-   WHEN exception_name THEN
-      -- Handling code
-   WHEN OTHERS THEN
-      -- Handling for unknown errors
-END;
+EXEC procedure_name(arguments);
 ```
-### **Question 1: Simple Cursor with Exception Handling**
 
-**Write a PL/SQL program using a simple cursor to fetch employee names and designations from the `employees` table. Implement exception handling for the following cases:**
+### **Function**
+A PL/SQL **function** is a subprogram that returns a single value using the RETURN keyword.
 
-1. **NO_DATA_FOUND**: When no rows are fetched.
-2. **OTHERS**: Any other unexpected errors during execution.
-
-**Steps:**
-
-- Create an `employees` table with fields `emp_id`, `emp_name`, and `designation`.
-- Insert some sample data into the table.
-- Use a simple cursor to fetch and display employee names and designations.
-- Implement exception handling to catch the relevant exceptions and display appropriate messages.
-
-#### Program:
-```
-DECLARE
-   CURSOR emp_cur IS
-      SELECT emp_name, designation FROM employees;
-   v_name employees.emp_name%TYPE;
-   v_desg employees.designation%TYPE;
+```sql
+CREATE OR REPLACE FUNCTION function_name (parameters)
+RETURN datatype
+IS
 BEGIN
-   OPEN emp_cur;
-   LOOP
-      FETCH emp_cur INTO v_name, v_desg;
-      EXIT WHEN emp_cur%NOTFOUND;
-      DBMS_OUTPUT.PUT_LINE('Name: ' || v_name || ', Designation: ' || v_desg);
-   END LOOP;
-   CLOSE emp_cur;
-EXCEPTION
-   WHEN OTHERS THEN
-      DBMS_OUTPUT.PUT_LINE('Error: ' || SQLERRM);
+   -- statements
+   RETURN value;
 END;
 ```
 
-**Output:**  
-The program should display the employee details or an error message.
+To call the function:
 
-![image](https://github.com/user-attachments/assets/420e25ee-9a22-4def-945e-0494dee9aed2)
-
-
----
-
-### **Question 2: Parameterized Cursor with Exception Handling**
-
-**Write a PL/SQL program using a parameterized cursor to retrieve and display employees with a salary in a given range. Implement exception handling for the following errors:**
-
-1. **NO_DATA_FOUND**: When no employees meet the salary criteria.
-2. **OTHERS**: For any unexpected errors during the execution.
-
-**Steps:**
-
-- Modify the `employees` table by adding a `salary` column.
-- Insert sample salary values for the employees.
-- Use a parameterized cursor to accept a salary range as input and fetch employees within that range.
-- Implement exception handling to catch and display relevant error messages.
-
-#### Program:
+```sql
+SELECT function_name(arguments) FROM DUAL;
 ```
-DECLARE
-   CURSOR sal_cursor(min_sal NUMBER, max_sal NUMBER) IS
-      SELECT emp_name, salary FROM employees WHERE salary BETWEEN min_sal AND max_sal;
-   v_name employees.emp_name%TYPE;
-   v_salary employees.salary%TYPE;
-   found BOOLEAN := FALSE;
+
+Key Differences:
+
+-A procedure does not return a value, whereas a function must return a value.
+-Functions can be called from SQL queries, procedures cannot (in most cases).
+
+## 1. Write a PL/SQL Procedure to Find the Square of a Number
+
+### Steps:
+- Create a procedure named `find_square`.
+- Declare a parameter to accept a number.
+- Inside the procedure, compute the square of the input number.
+- Use `DBMS_OUTPUT.PUT_LINE` to display the result.
+- Call the procedure with a number as input.
+
+**Expected Output:**  
+Square of 6 is 36
+
+## Query:
+
+```
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE PROCEDURE find_square(n IN NUMBER)
+IS
+    square NUMBER;
 BEGIN
-   FOR rec IN sal_cursor(45000, 70000) LOOP
-      DBMS_OUTPUT.PUT_LINE('Name: ' || rec.emp_name || ', Salary: ' || rec.salary);
-      found := TRUE;
-   END LOOP;
-   IF NOT found THEN
-      RAISE NO_DATA_FOUND;
-   END IF;
-EXCEPTION
-   WHEN NO_DATA_FOUND THEN
-      DBMS_OUTPUT.PUT_LINE('No employees in the given salary range.');
-   WHEN OTHERS THEN
-      DBMS_OUTPUT.PUT_LINE('Unexpected error: ' || SQLERRM);
+    square := n * n;
+
+    DBMS_OUTPUT.PUT_LINE('Square of ' || n || ' is ' || square);
 END;
+/
 ```
-
-**Output:**  
-The program should display the employee details within the specified salary range or an error message if no data is found.
-
-![image](https://github.com/user-attachments/assets/61f49c12-dcc3-4712-a366-e917595623f0)
+## Output:
+<img width="992" height="367" alt="image" src="https://github.com/user-attachments/assets/3e3d61f4-2bcc-4d9b-9440-c0417dbf230f" />
 
 
----
+## 2. Write a PL/SQL Function to Return the Factorial of a Number
 
-### **Question 3: Cursor FOR Loop with Exception Handling**
+### Steps:
+- Create a function named `get_factorial`.
+- Declare a parameter to accept a number.
+- Use a loop to calculate the factorial.
+- Return the result using the `RETURN` statement.
+- Call the function using a `SELECT` statement or in an anonymous block.
 
-**Write a PL/SQL program using a cursor FOR loop to retrieve and display all employee names and their department numbers from the `employees` table. Implement exception handling for the following cases:**
-
-1. **NO_DATA_FOUND**: If no employees are found in the database.
-2. **OTHERS**: For any other unexpected errors.
-
-**Steps:**
-
-- Modify the `employees` table by adding a `dept_no` column.
-- Insert sample department numbers for employees.
-- Use a cursor FOR loop to fetch and display employee names along with their department numbers.
-- Implement exception handling to catch the relevant exceptions.
-
-#### Program:
+**Expected Output:**  
+Factorial of 5 is 120
+## Query:
 ```
-DECLARE
-   found BOOLEAN := FALSE;
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE FUNCTION get_factorial(n IN NUMBER)
+RETURN NUMBER
+IS
+    fact NUMBER := 1;
 BEGIN
-   FOR emp_rec IN (SELECT emp_name, dept_no FROM employees) LOOP
-      DBMS_OUTPUT.PUT_LINE('Name: ' || emp_rec.emp_name || ', Dept No: ' || emp_rec.dept_no);
-      found := TRUE;
-   END LOOP;
-   IF NOT found THEN
-      RAISE NO_DATA_FOUND;
-   END IF;
-EXCEPTION
-   WHEN NO_DATA_FOUND THEN
-      DBMS_OUTPUT.PUT_LINE('No employees found.');
-   WHEN OTHERS THEN
-      DBMS_OUTPUT.PUT_LINE('Unexpected error: ' || SQLERRM);
+    FOR i IN 1..n
+    LOOP
+        fact := fact * i;
+    END LOOP;
+
+    RETURN fact;
 END;
+/
 ```
-
-**Output:**  
-The program should display employee names with their department numbers or the appropriate error message if no data is found.
-
-![image](https://github.com/user-attachments/assets/a208f8c1-0913-482c-a283-b586626e5140)
+## Output:
+<img width="1093" height="387" alt="image" src="https://github.com/user-attachments/assets/b64c99f9-e97e-4d3d-966c-f98d3b04ebb5" />
 
 
----
+## 3. Write a PL/SQL Procedure to Check Whether a Number is Even or Odd
 
-### **Question 4: Cursor with `%ROWTYPE` and Exception Handling**
+### Steps:
+- Create a procedure named `check_even_odd`.
+- Accept an input parameter.
+- Use the `MOD` function to check if the number is divisible by 2.
+- Display whether it is Even or Odd using `DBMS_OUTPUT.PUT_LINE`.
 
-**Write a PL/SQL program that uses a cursor with `%ROWTYPE` to fetch and display complete employee records (emp_id, emp_name, designation, salary). Implement exception handling for the following errors:**
+**Expected Output:**  
+12 is Even
 
-1. **NO_DATA_FOUND**: When no employees are found in the database.
-2. **OTHERS**: For any other errors that occur.
-
-**Steps:**
-
-- Modify the `employees` table by adding `emp_id`, `emp_name`, `designation`, and `salary` fields.
-- Insert sample data into the `employees` table.
-- Declare a cursor using `%ROWTYPE` to fetch complete rows from the `employees` table.
-- Implement exception handling to catch the relevant exceptions and display appropriate messages.
-
-#### Program:
+## Query:
 ```
-DECLARE
-   CURSOR emp_cur IS SELECT * FROM employees;
-   emp_rec employees%ROWTYPE;
-   found BOOLEAN := FALSE;
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE PROCEDURE check_even_odd(n IN NUMBER)
+IS
 BEGIN
-   OPEN emp_cur;
-   LOOP
-      FETCH emp_cur INTO emp_rec;
-      EXIT WHEN emp_cur%NOTFOUND;
-      DBMS_OUTPUT.PUT_LINE('ID: ' || emp_rec.emp_id || ', Name: ' || emp_rec.emp_name ||
-                           ', Designation: ' || emp_rec.designation || ', Salary: ' || emp_rec.salary);
-      found := TRUE;
-   END LOOP;
-   CLOSE emp_cur;
-   IF NOT found THEN
-      RAISE NO_DATA_FOUND;
-   END IF;
-EXCEPTION
-   WHEN NO_DATA_FOUND THEN
-      DBMS_OUTPUT.PUT_LINE('No employee data found.');
-   WHEN OTHERS THEN
-      DBMS_OUTPUT.PUT_LINE('Error: ' || SQLERRM);
+    IF MOD(n, 2) = 0 THEN
+        DBMS_OUTPUT.PUT_LINE(n || ' is Even');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE(n || ' is Odd');
+    END IF;
 END;
+/
 ```
-
-**Output:**  
-The program should display employee records or the appropriate error message if no data is found.
-
-![image](https://github.com/user-attachments/assets/65664ead-e13d-4ad4-a9df-4e2bae9c8012)
+ ## Output:
+<img width="1060" height="387" alt="WhatsApp Image 2026-09-01 at 2 18 17 PM" src="https://github.com/user-attachments/assets/5e636f52-00fb-43f6-891f-f1f1c9e191bb" />
 
 
----
+## 4. Write a PL/SQL Function to Return the Reverse of a Number
 
-### **Question 5: Cursor with FOR UPDATE Clause and Exception Handling**
+### Steps:
+- Create a function named `reverse_number`.
+- Accept an input number as parameter.
+- Use a loop to reverse the digits of the number.
+- Return the reversed number.
+- Call the function and display the output.
 
-**Write a PL/SQL program using a cursor with the `FOR UPDATE` clause to update the salary of employees in a specific department. Implement exception handling for the following cases:**
+**Expected Output:**  
+Reversed number of 1234 is 4321
 
-1. **NO_DATA_FOUND**: If no rows are affected by the update.
-2. **OTHERS**: For any unexpected errors during execution.
-
-**Steps:**
-
-- Modify the `employees` table to include a `dept_no` and `salary` field.
-- Insert sample data into the `employees` table with different department numbers.
-- Use a cursor with the `FOR UPDATE` clause to lock the rows of employees in a specific department and update their salary.
-- Implement exception handling to handle `NO_DATA_FOUND` or other errors that may occur.
-
-#### Program:
+## Query:
 ```
-DECLARE
-   CURSOR emp_cur IS
-      SELECT emp_id, salary FROM employees WHERE dept_no = 10 FOR UPDATE;
-   v_found BOOLEAN := FALSE;
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE FUNCTION reverse_number(n IN NUMBER)
+RETURN NUMBER
+IS
+    num NUMBER := n;
+    rev NUMBER := 0;
+    digit NUMBER;
 BEGIN
-   FOR emp_rec IN emp_cur LOOP
-      UPDATE employees SET salary = emp_rec.salary + 1000 WHERE emp_id = emp_rec.emp_id;
-      DBMS_OUTPUT.PUT_LINE('Updated salary for emp_id: ' || emp_rec.emp_id);
-      v_found := TRUE;
-   END LOOP;
-   IF NOT v_found THEN
-      RAISE NO_DATA_FOUND;
-   END IF;
-   COMMIT;
-EXCEPTION
-   WHEN NO_DATA_FOUND THEN
-      DBMS_OUTPUT.PUT_LINE('No employees found in department 10.');
-   WHEN OTHERS THEN
-      DBMS_OUTPUT.PUT_LINE('Error during update: ' || SQLERRM);
+    WHILE num > 0
+    LOOP
+        digit := MOD(num, 10);
+        rev := rev * 10 + digit;
+        num := TRUNC(num / 10);
+    END LOOP;
+
+    RETURN rev;
 END;
+/
 ```
-
-**Output:**  
-The program should update employee salaries and display a message, or it should display an error message if no data is found.
-
-![image](https://github.com/user-attachments/assets/a3e41b43-317a-4ff1-ae8b-85f80a7ff8ad)
+## Output:
+<img width="1055" height="383" alt="image" src="https://github.com/user-attachments/assets/ccc245bd-dee2-40f9-a05c-3c214d87a4d8" />
 
 
----
+## 5. Write a PL/SQL Procedure to Display the Multiplication Table of a Number
+
+### Steps:
+- Create a procedure named `print_table`.
+- Accept an input number.
+- Use a loop from 1 to 10 to multiply the input number.
+- Display the multiplication results using `DBMS_OUTPUT.PUT_LINE`.
+
+**Expected Output:**  
+Multiplication table of 5:  
+5 x 1 = 5  
+5 x 2 = 10  
+5 x 3 = 15  
+...  
+5 x 10 = 50
+## Query:
+```
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE PROCEDURE print_table(n IN NUMBER)
+IS
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('Multiplication table of ' || n || ':');
+
+    FOR i IN 1..10
+    LOOP
+        DBMS_OUTPUT.PUT_LINE(n || ' x ' || i || ' = ' || (n * i));
+    END LOOP;
+END;
+/
+```
+**Output:
+<img width="925" height="392" alt="image" src="https://github.com/user-attachments/assets/3adb746f-f57e-4cf4-9763-d1853facf73f" />
 
 ## RESULT
-Thus, the program successfully executed and displayed employee details using a cursor. 
+Thus, the PL/SQL programs using procedures and functions were written, compiled, and executed successfully.
